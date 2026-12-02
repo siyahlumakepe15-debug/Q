@@ -1,0 +1,268 @@
+<title>Blue Bloom</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fredoka:wght@500;600&display=swap">
+<style>
+  /* Concept: a night garden. Closed blue buds on short stems; tap and the stems rise, petals unfold, the message fades in below. */
+  :root {
+    --night: #0b1430;
+    --night-2: #16265a;
+    --petal-light: #d6eaff;
+    --petal: #5b9cff;
+    --petal-deep: #2a5bd6;
+    --gold: #ffd45e;
+    --stem: #3fae8a;
+    --stem-deep: #217a63;
+    --ink: #f2f6ff;
+    --love: #ffc2d4;
+    --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+    --font-round: "Fredoka", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 85%, var(--night-2) 0%, transparent 60%),
+      var(--night);
+    color: var(--ink);
+    font-family: var(--font-round);
+    margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2rem;
+    min-height: 100svh;
+    overflow-x: hidden;
+  }
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%; background: #cfe0ff;
+    animation: twinkle var(--t, 4s) ease-in-out var(--d, 0s) infinite;
+  }
+  @keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+
+  main {
+    position: relative; z-index: 1;
+    min-height: calc(100svh - 4rem);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.6rem; width: 100%; max-width: 680px; margin: 0 auto;
+  }
+  .hint {
+    margin: 0; font-family: var(--font-hand); font-size: 1.5rem; color: #a9c4f5;
+    text-align: center; transition: opacity .6s ease;
+  }
+  body.all-open .hint { opacity: 0; }
+
+  .garden {
+    display: flex; align-items: flex-end; justify-content: center; gap: .6em;
+    font-size: min(12px, calc((100vw - 32px) / 52));
+    min-height: 40em; width: 100%;
+    transition: filter 1.5s ease;
+  }
+  body.all-open .garden { filter: drop-shadow(0 0 1.4em rgba(91, 156, 255, .45)); }
+
+  .plant {
+    display: flex; flex-direction: column; align-items: center;
+    background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+    font: inherit; color: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .plant:focus-visible { outline: 2px solid var(--petal-light); outline-offset: .6em; border-radius: .8em; }
+
+  .flower {
+    position: relative; flex: none;
+    width: calc(var(--s) * 1em); height: calc(var(--s) * 1em);
+    transform: scale(.7); transform-origin: 50% 100%;
+    transition: transform 1.3s cubic-bezier(.3, 1.3, .5, 1) var(--delay, 0s);
+  }
+  .plant.open .flower { transform: scale(1); }
+
+  .petal {
+    position: absolute; left: 50%; bottom: 50%;
+    width: 34%; height: 48%; margin-left: -17%;
+    transform-origin: 50% 100%;
+    border-radius: 50% 50% 45% 45% / 75% 75% 25% 25%;
+    background: linear-gradient(to top, var(--petal-deep), var(--petal) 55%, var(--petal-light));
+    box-shadow: inset 0 0 0 .07em rgba(20, 40, 110, .35);
+    transform: rotate(calc(var(--i) * 6deg - 21deg)) scale(.5, .62);
+    transition: transform 1.4s cubic-bezier(.3, 1.35, .5, 1) var(--delay, 0s);
+  }
+  .plant.open .petal { transform: rotate(calc(var(--i) * 45deg)) scale(1); }
+
+  .petal.inner {
+    width: 26%; height: 36%; margin-left: -13%;
+    background: linear-gradient(to top, #3f78ec, #8ec0ff 60%, #ecf5ff);
+    transform: rotate(calc(var(--i) * 4deg - 14deg)) scale(.4, .5);
+  }
+  .plant.open .petal.inner { transform: rotate(calc(var(--i) * 45deg + 22.5deg)) scale(1); }
+
+  .core {
+    position: absolute; left: 50%; top: 50%; width: 17%; height: 17%; margin: -8.5% 0 0 -8.5%;
+    border-radius: 50%; z-index: 3;
+    background: radial-gradient(circle at 35% 35%, #fff6c9, var(--gold));
+    box-shadow: 0 0 .8em rgba(255, 212, 94, .7);
+    transform: scale(0);
+    transition: transform .8s cubic-bezier(.3, 1.6, .5, 1) calc(var(--delay, 0s) + .8s);
+  }
+  .plant.open .core { transform: scale(1); }
+
+  .stem {
+    position: relative; width: .4em;
+    height: calc(var(--h) * 1em * .3);
+    background: linear-gradient(to right, var(--stem-deep), var(--stem));
+    border-radius: .2em;
+    transition: height 1.5s cubic-bezier(.2, .8, .2, 1) var(--delay, 0s);
+  }
+  .plant.open .stem { height: calc(var(--h) * 1em); }
+  .stem::after {
+    content: ""; position: absolute; left: 50%; bottom: 30%;
+    width: 2.4em; height: 1.2em; background: var(--stem);
+    border-radius: 0 100% 0 100%;
+    transform-origin: 0 100%; transform: rotate(-22deg) scale(0);
+    transition: transform 1s cubic-bezier(.3, 1.4, .5, 1) calc(var(--delay, 0s) + .7s);
+  }
+  .plant.open .stem::after { transform: rotate(-22deg) scale(1); }
+  .plant:nth-child(even) .stem::after {
+    left: auto; right: 50%; border-radius: 100% 0 100% 0;
+    transform-origin: 100% 100%; transform: rotate(22deg) scale(0);
+  }
+  .plant:nth-child(even).open .stem::after { transform: rotate(22deg) scale(1); }
+
+  .msg {
+    text-align: center; min-height: 11rem;
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+  }
+  .msg.show { opacity: 1; transform: none; transition-delay: 1.5s; }
+  .msg .line1 {
+    font-family: var(--font-hand); font-size: clamp(1.9rem, 7vw, 2.6rem);
+    margin: 0 0 .3rem; color: #dbe8ff; text-wrap: balance;
+  }
+  .msg .line2 {
+    font-family: var(--font-round); font-weight: 600; letter-spacing: .08em;
+    font-size: clamp(2.5rem, 12vw, 4.6rem); line-height: 1.05; margin: 0;
+    color: var(--love); text-shadow: 0 0 .5em rgba(255, 150, 190, .45);
+    display: flex; align-items: center; justify-content: center; gap: .25em; flex-wrap: wrap;
+  }
+  .heart { width: .75em; height: .75em; fill: var(--love); animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+
+  .toggle {
+    font-family: var(--font-round); font-weight: 500; font-size: 1.1rem; letter-spacing: .04em;
+    color: #fff; border: 0; cursor: pointer; padding: .75rem 2rem; border-radius: 999px;
+    background: linear-gradient(to bottom, #6aa6ff, #3a69e0);
+    box-shadow: 0 .4rem 1.2rem rgba(58, 105, 224, .45);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .toggle:hover { transform: translateY(-2px); box-shadow: 0 .6rem 1.4rem rgba(58, 105, 224, .6); }
+  .toggle:focus-visible { outline: 2px solid var(--petal-light); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+
+<div class="sky" id="sky" aria-hidden="true"></div>
+<main>
+  <p class="hint">tap the buds, or press open</p>
+  <div class="garden" id="garden"></div>
+  <div class="msg" id="msg" aria-live="polite">
+    <p class="line1">you mean everything to me,</p>
+    <p class="line2">
+      <span>I LOVE YOU</span>
+      <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2.1 0 3.6 1.2 4.4 2.5h3.2C14.4 6.2 15.9 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/></svg>
+    </p>
+  </div>
+  <button class="toggle" id="toggle" type="button">Open</button>
+</main>
+
+<script>
+  (function () {
+    var specs = [
+      { s: 8,  h: 14 },
+      { s: 11, h: 21 },
+      { s: 14, h: 26 },
+      { s: 10, h: 18 },
+      { s: 7,  h: 12 }
+    ];
+    var garden = document.getElementById('garden');
+    var msg = document.getElementById('msg');
+    var toggle = document.getElementById('toggle');
+    var sky = document.getElementById('sky');
+    var plants = [];
+
+    function el(cls, tag) {
+      var e = document.createElement(tag || 'div');
+      if (cls) e.className = cls;
+      return e;
+    }
+
+    specs.forEach(function (sp, idx) {
+      var plant = el('plant', 'button');
+      plant.type = 'button';
+      plant.setAttribute('aria-pressed', 'false');
+      plant.setAttribute('aria-label', 'Blue flower ' + (idx + 1));
+      plant.style.setProperty('--s', sp.s);
+      plant.style.setProperty('--h', sp.h);
+      plant.style.setProperty('--delay', '0s');
+
+      var flower = el('flower');
+      for (var i = 0; i < 8; i++) {
+        var p = el('petal');
+        p.style.setProperty('--i', i);
+        flower.appendChild(p);
+      }
+      for (var j = 0; j < 8; j++) {
+        var q = el('petal inner');
+        q.style.setProperty('--i', j);
+        flower.appendChild(q);
+      }
+      flower.appendChild(el('core'));
+      plant.appendChild(flower);
+      plant.appendChild(el('stem'));
+
+      plant.addEventListener('click', function () {
+        plant.style.setProperty('--delay', '0s');
+        setPlant(plant, !plant.classList.contains('open'));
+        refresh();
+      });
+
+      garden.appendChild(plant);
+      plants.push(plant);
+    });
+
+    function setPlant(plant, open) {
+      plant.classList.toggle('open', open);
+      plant.setAttribute('aria-pressed', open ? 'true' : 'false');
+    }
+
+    function allOpen() {
+      return plants.every(function (p) { return p.classList.contains('open'); });
+    }
+
+    function refresh() {
+      var all = allOpen();
+      msg.classList.toggle('show', all);
+      document.body.classList.toggle('all-open', all);
+      toggle.textContent = all ? 'Close' : 'Open';
+    }
+
+    toggle.addEventListener('click', function () {
+      var open = !allOpen();
+      var order = [2, 1, 3, 0, 4];
+      order.forEach(function (pi, n) {
+        plants[pi].style.setProperty('--delay', open ? (n * 0.28).toFixed(2) + 's' : '0s');
+        setPlant(plants[pi], open);
+      });
+      refresh();
+    });
+
+    for (var k = 0; k < 46; k++) {
+      var s = el('star');
+      var size = 1 + Math.random() * 2;
+      s.style.width = s.style.height = size + 'px';
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.top = (Math.random() * 75) + '%';
+      s.style.setProperty('--t', (3 + Math.random() * 4).toFixed(1) + 's');
+      s.style.setProperty('--d', (Math.random() * 4).toFixed(1) + 's');
+      sky.appendChild(s);
+    }
+  })();
+</script>
